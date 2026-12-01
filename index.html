@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d10" />
+  <title>BedrockVault</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card: #14181f;
+      --card-2: #1b212b;
+      --border: #262e3d;
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --accent: #10b981;
+      --accent-hover: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 32px; min-height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #06b6d4); flex-shrink: 0; }
+    h1 { font-size: 1.2rem; font-weight: 700; }
+    .subtitle { font-size: 0.8rem; color: var(--muted); }
+    .btn-icon { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.85rem; font-weight: 600; padding: 0 12px; cursor: pointer; }
+    .search-box { width: 100%; min-height: 44px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.94rem; margin-bottom: 12px; outline: none; }
+    .search-box:focus { border-color: var(--accent); }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .filter-btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .filter-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .meta-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .card-meta { font-size: 0.8rem; color: var(--muted); }
+    .low-text { color: #34d399; font-weight: 600; }
+    .btn-dl { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: none; background: var(--accent); color: #052e16; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn-close { min-height: 40px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; cursor: pointer; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; min-height: 44px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem; }
+    .check-row { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0 12px; font-size: 0.86rem; }
+    .btn-save { width: 100%; min-height: 44px; border-radius: 10px; border: none; background: var(--accent); color: #052e16; font-weight: 700; cursor: pointer; }
+    .editor-list { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .editor-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.84rem; }
+    .btn-del { min-height: 36px; background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1 id="appTitle">BedrockVault</h1>
+        <p class="subtitle" id="appSubtitle">Shaders, Mods y Texturas Directos</p>
+      </div>
+    </div>
+    <button class="btn-icon" id="openEditorBtn" type="button">Editor</button>
+  </header>
+
+  <input class="search-box" id="searchInput" type="text" placeholder="Buscar shader, mod, gama baja, 1.26..." />
+
+  <div class="filters" id="filterBar">
+    <button class="filter-btn active" data-cat="Todos" type="button">Todos</button>
+    <button class="filter-btn" data-cat="Shaders" type="button">Shaders</button>
+    <button class="filter-btn" data-cat="Mods" type="button">Mods</button>
+    <button class="filter-btn" data-cat="Texturas" type="button">Texturas</button>
+    <button class="filter-btn" data-cat="Gama Baja" type="button">Gama Baja</button>
+  </div>
+
+  <div class="meta-bar">
+    <span id="countLabel">Mostrando 0 aportes</span>
+    <span>0 anuncios · Descarga directa</span>
+  </div>
+
+  <main class="grid" id="itemsGrid"></main>
+
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Modo Editor</h2>
+        <button class="btn-close" id="closeEditorBtn" type="button">Cerrar</button>
+      </div>
+      <div class="form-group">
+        <label for="editAppName">Nombre de la app</label>
+        <input id="editAppName" type="text" />
+      </div>
+      <form id="addItemForm">
+        <div class="form-group">
+          <label for="itemName">Nombre del aporte</label>
+          <input id="itemName" type="text" placeholder="Ej. Shader 4 / Mod Armas" required />
+        </div>
+        <div class="form-group">
+          <label for="itemCat">Categoría</label>
+          <select id="itemCat">
+            <option value="Shaders">Shaders</option>
+            <option value="Mods">Mods</option>
+            <option value="Texturas">Texturas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="itemVer">Versión / Compatibilidad</label>
+          <input id="itemVer" type="text" value="1.26+ / MB Loader" required />
+        </div>
+        <div class="form-group">
+          <label for="itemUrl">Enlace directo (.mcpack / .mcaddon)</label>
+          <input id="itemUrl" type="url" placeholder="https://..." required />
+        </div>
+        <label class="check-row">
+          <input id="itemLowEnd" type="checkbox" />
+          Marcar como optimizado para Gama Baja
+        </label>
+        <button class="btn-save" type="submit">Agregar aporte</button>
+      </form>
+      <div class="editor-list" id="editorList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bedrockvault_data_v1";
+    const DEFAULT_DATA = {"appName":"BedrockVault","subtitle":"Shaders, Mods y Texturas Directos","items":[{"id":"s1","name":"Shader 1","category":"Shaders","version":"1.26+ / MB Loader","lowEnd":true,"url":"#"},{"id":"s2","name":"Shader 2","category":"Shaders","version":"1.26+ / MB Loader","lowEnd":false,"url":"#"},{"id":"s3","name":"Shader 3","category":"Shaders","version":"1.26+ / MB Loader","lowEnd":true,"url":"#"},{"id":"m1","name":"Mod 1","category":"Mods","version":"1.26+ / .mcaddon","lowEnd":true,"url":"#"},{"id":"m2","name":"Mod 2","category":"Mods","version":"1.26+ / .mcaddon","lowEnd":false,"url":"#"},{"id":"m3","name":"Mod 3","category":"Mods","version":"1.26+ / .mcaddon","lowEnd":true,"url":"#"},{"id":"t1","name":"Textura 1","category":"Texturas","version":"1.26+ / .mcpack","lowEnd":true,"url":"#"},{"id":"t2","name":"Textura 2","category":"Texturas","version":"1.26+ / .mcpack","lowEnd":true,"url":"#"},{"id":"t3","name":"Textura 3","category":"Texturas","version":"1.26+ / .mcpack","lowEnd":false,"url":"#"}]};
+    let state = loadState();
+    let activeFilter = "Todos";
+    let searchQuery = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.items)) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return {
+          appName: parsed.appName || DEFAULT_DATA.appName,
+          subtitle: parsed.subtitle || DEFAULT_DATA.subtitle,
+          items: parsed.items
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(url) {
+      const trimmed = String(url || "").trim();
+      if (trimmed === "#" || /^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+      return "#";
+    }
+
+    function render() {
+      document.title = state.appName;
+      document.getElementById("appTitle").textContent = state.appName;
+      document.getElementById("appSubtitle").textContent = state.subtitle || "Shaders, Mods y Texturas Directos";
+      document.getElementById("editAppName").value = state.appName;
+
+      const filtered = state.items.filter((item) => {
+        const matchesCat =
+          activeFilter === "Todos" ||
+          (activeFilter === "Gama Baja" && item.lowEnd) ||
+          item.category === activeFilter;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.version.toLowerCase().includes(q) ||
+          (item.lowEnd && "gama baja".includes(q));
+        return matchesCat && matchesSearch;
+      });
+
+      const grid = document.getElementById("itemsGrid");
+      grid.innerHTML = "";
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <h3 class="card-title">${escapeHtml(item.name)}</h3>
+            <p class="card-meta">${escapeHtml(item.category)} · ${escapeHtml(item.version)}${item.lowEnd ? ' · <span class="low-text">Gama Baja</span>' : ''}</p>
+          </div>
+          <a class="btn-dl" href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer">Descargar</a>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("countLabel").textContent = `Mostrando ${filtered.length} aportes`;
+      renderEditorList();
+    }
+
+    function renderEditorList() {
+      const list = document.getElementById("editorList");
+      list.innerHTML = "";
+      state.items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "editor-item";
+        row.innerHTML = `
+          <span><strong>${escapeHtml(item.name)}</strong> · ${escapeHtml(item.category)}</span>
+          <button class="btn-del" data-id="${escapeAttr(item.id)}" type="button">Borrar</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("openEditorBtn").addEventListener("click", () => {
+      document.getElementById("editorModal").classList.add("open");
+    });
+    document.getElementById("closeEditorBtn").addEventListener("click", () => {
+      document.getElementById("editorModal").classList.remove("open");
+    });
+    document.getElementById("editorModal").addEventListener("click", (e) => {
+      if (e.target.id === "editorModal") e.currentTarget.classList.remove("open");
+    });
+    document.getElementById("editAppName").addEventListener("input", (e) => {
+      state.appName = e.target.value.trim() || "BedrockVault";
+      saveState();
+      document.title = state.appName;
+      document.getElementById("appTitle").textContent = state.appName;
+    });
+    document.getElementById("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("itemName").value.trim();
+      const category = document.getElementById("itemCat").value;
+      const version = document.getElementById("itemVer").value.trim() || "1.26+";
+      const url = document.getElementById("itemUrl").value.trim() || "#";
+      const lowEnd = document.getElementById("itemLowEnd").checked;
+      if (!name) return;
+      state.items.unshift({ id: "id_" + Date.now(), name, category, version, lowEnd, url });
+      saveState();
+      e.target.reset();
+      document.getElementById("itemVer").value = "1.26+ / MB Loader";
+      render();
+    });
+    document.getElementById("editorList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-del");
+      if (!btn) return;
+      const id = btn.getAttribute("data-id");
+      state.items = state.items.filter((item) => item.id !== id);
+      saveState();
+      render();
+    });
+    document.getElementById("filterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      activeFilter = btn.getAttribute("data-cat");
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
