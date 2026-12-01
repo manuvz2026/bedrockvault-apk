@@ -23,11 +23,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Instalar dependencias y generar proyecto Android
+            - name: Instalar dependencias y generar proyecto Android
         run: |
           npm install
           npx cap add android
+          mkdir -p www
+          cp index.html www/
           npx cap sync android
+          
 
       - name: Compilar APK Debug
         working-directory: android
